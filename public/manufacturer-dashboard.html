@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manufacturer dashboard for blockchain product registration">
+    <title>Manufacturer Dashboard - BlockAuth</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <span class="logo-icon">🔐</span>
+                BlockAuth
+            </div>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="manufacturer-dashboard.html" class="nav-link">Dashboard</a>
+                <a href="consumer-verify.html" class="nav-link">Verify Product</a>
+                <button id="logoutBtn" class="btn btn-secondary"
+                    style="display: none; padding: 0.5rem 1rem;">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Login/Register Section -->
+        <div id="authSection">
+            <div class="grid-2" style="align-items: start; margin-top: 3rem;">
+                <!-- Register Card -->
+                <div class="card">
+                    <h2 class="card-header">Register as Manufacturer</h2>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label class="form-label">Company Name</label>
+                            <input type="text" id="regName" class="form-input" placeholder="Acme Corporation" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="regEmail" class="form-input" placeholder="manufacturer@company.com"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="regPassword" class="form-input"
+                                placeholder="Enter secure password" required>
+                        </div>
+                        <div id="registerMessage"></div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+                        <p style="color: var(--text-muted); margin-top: 1rem; font-size: 0.875rem;">
+                            ⚠️ After registration, wait for blockchain authorization before you can register products.
+                        </p>
+                    </form>
+                </div>
+
+                <!-- Login Card -->
+                <div class="card">
+                    <h2 class="card-header">Login</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="loginEmail" class="form-input"
+                                placeholder="manufacturer@company.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="loginPassword" class="form-input"
+                                placeholder="Enter your password" required>
+                        </div>
+                        <div id="loginMessage"></div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="hidden">
+            <div style="margin: 3rem 0 2rem;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Manufacturer Dashboard</h1>
+                <div id="manufacturerInfo" style="color: var(--text-secondary);"></div>
+            </div>
+
+            <!-- Register Product Card -->
+            <div class="card" style="margin-bottom: 3rem;">
+                <h2 class="card-header">Register New Product</h2>
+                <form id="productForm">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Product ID (Unique)</label>
+                            <input type="text" id="productId" class="form-input" placeholder="PROD-2026-001" required>
+                            <small style="color: var(--text-muted);">Use a unique identifier like serial number or
+                                SKU</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Product Name</label>
+                            <input type="text" id="productName" class="form-input" placeholder="Smartphone Pro Max"
+                                required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="productDescription" class="form-input"
+                            placeholder="Detailed product description..." required></textarea>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Batch Number (Optional)</label>
+                            <input type="text" id="batchNumber" class="form-input" placeholder="BATCH-2026-Q1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Image URL (Optional)</label>
+                            <input type="url" id="imageUrl" class="form-input"
+                                placeholder="https://example.com/product.jpg">
+                        </div>
+                    </div>
+                    <div id="productMessage"></div>
+                    <button type="submit" class="btn btn-success" style="width: 100%;">
+                        Register Product on Blockchain
+                    </button>
+                </form>
+            </div>
+
+            <!-- QR Code Display -->
+            <div id="qrSection" class="card hidden" style="margin-bottom: 3rem;">
+                <h2 class="card-header text-center">Product Registered Successfully! 🎉</h2>
+                <div class="qr-code-container">
+                    <div id="qrcode"></div>
+                    <p style="margin-top: 1rem; color: var(--text-muted);">Scan this QR code to verify the product</p>
+                    <p id="qrProductId"
+                        style="font-family: 'Courier New', monospace; font-weight: 600; margin-top: 0.5rem;"></p>
+                </div>
+                <div class="flex gap-2 justify-center" style="margin-top: 1rem; flex-wrap: wrap;">
+                    <button id="downloadQR" class="btn btn-primary">Download QR Code</button>
+                    <button id="registerAnother" class="btn btn-secondary">Register Another Product</button>
+                </div>
+            </div>
+
+            <!-- My Products -->
+            <div class="card">
+                <h2 class="card-header">My Registered Products</h2>
+                <div id="productsLoading" class="spinner hidden"></div>
+                <div id="productsList"></div>
+                <p id="noProducts" class="text-center" style="color: var(--text-muted); padding: 2rem;">
+                    No products registered yet. Register your first product above.
+                </p>
+            </div>
+        </div>
+
+        <!-- Authorization Helper Section -->
+        <div id="authHelperSection" class="hidden" style="margin-top: 3rem;">
+            <div class="card" style="border-color: var(--warning);">
+                <h2 class="card-header">⚠️ Blockchain Authorization Required</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    To register products on the blockchain, you need to be authorized by the contract owner.
+                    Share your blockchain address with the admin to get authorized.
+                </p>
+                <div class="form-group">
+                    <label class="form-label">Your Blockchain Address</label>
+                    <input type="text" id="userAddress" class="form-input" readonly>
+                    <button id="copyAddress" class="btn btn-secondary" style="margin-top: 0.5rem;">Copy Address</button>
+                </div>
+                <div class="alert alert-info" style="margin-top: 1.5rem;">
+                    <div>
+                        <strong>For Admin/Owner:</strong><br>
+                        Use the contract owner's account to authorize this manufacturer on the blockchain.
+                        You can use the admin API endpoint or deploy a separate admin panel.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 BlockAuth - Blockchain Product Authentication System</p>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Page-specific initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAuthStatus();
+            initManufacturerDashboard();
+        });
+    </script>
+</body>
+
+</html>
